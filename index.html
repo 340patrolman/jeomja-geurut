@@ -318,6 +318,12 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
 
 <script>
 /* ───────── 작품 자료. text = 점자 줄에 올릴 글(지금은 임시로 작품 이름). 작가의 글귀를 받으면 여기만 바꾼다. ───────── */
+/* 같은 빛으로 돋은 점이 있는 자리(사진의 %: 왼쪽, 위, 오른쪽, 아래). 이 안에서만 돋은 점을 찾는다. */
+const RELIEF = {"img/braille-summer-print.jpg":[[59,7,66,18],[26,39,34,44],[16,31,18.5,44],[21,49,25,54]],
+  "img/braille-teapot-print.jpg":[[38,19,72,40]],
+  "img/braille-relief.jpg":[[21,35,36,44],[13,43,56,53],[62,47,80,64],[38,58,78,74]],
+  "img/braille-spring-print.jpg":[[19,44,34,60],[10,62,22,72],[37,66,49,82],[52,63,56,70],[62,28,85,58]],
+  "img/braille-mug-print.jpg":[[28,22,50,40],[55,36,77,58],[23,62,51,73],[30,76,50,82]]};
 const WORKS = [
   { title:"여름향기", text:"여름향기", dot:"#8a9a3a",
     dims:[["다관","110×50×71"],["숙우","71×61×71"],["찻잔","42×42×43"],["다식접시","100×100×24"],["트레이","302×302×18"]],
@@ -544,7 +550,8 @@ tryIn.addEventListener("input", tryBuild); tryBuild();
    점을 찾지 못하는 사진(같은 색으로 도드라진 점)은 빛이 왼쪽에서 오른쪽으로 지나가는 것으로 대신한다. */
 function analyze(img){
   if(img._an !== undefined) return img._an;
-  if(img.dataset.mode === "light") return img._an = null;
+  const rg = img.dataset.mode === "light" ? RELIEF[img.getAttribute("src")] : null;
+  if(img.dataset.mode === "light" && !rg) return img._an = null;
   const AW = Math.min(1000, img.naturalWidth), AH = Math.round(AW*img.naturalHeight/img.naturalWidth), N = AW*AH;
   const c = document.createElement("canvas"); c.width = AW; c.height = AH;
   const x = c.getContext("2d", {willReadFrequently:true}); x.drawImage(img,0,0,AW,AH);
@@ -555,11 +562,25 @@ function analyze(img){
     lum[i]=(r*3+g*6+b)/10; sat[i]=Math.max(r,g,b)-Math.min(r,g,b); rl+=lum[i]; rs+=sat[i];
     IL[(y+1)*W1+xx+1]=IL[y*W1+xx+1]+rl; IS[(y+1)*W1+xx+1]=IS[y*W1+xx+1]+rs; } }
   const m0 = new Uint8Array(N), B = 11; let cnt = 0;
+  if(rg){   /* 돋은 점: 둘레보다 살짝 밝거나 어두운 아주 작은 자리. 그릇 테두리 같은 긴 줄은 크기로 걸러 낸다. */
+    const bx = (xa,ya,xb,yb)=>(IL[yb*W1+xb]-IL[ya*W1+xb]-IL[yb*W1+xa]+IL[ya*W1+xa])/((yb-ya)*(xb-xa)), b = 5;
+    for(const R of rg){ const x0=Math.round(R[0]/100*AW), y0=Math.round(R[1]/100*AH), x1=Math.round(R[2]/100*AW), y1=Math.round(R[3]/100*AH);
+      for(let y=y0;y<y1;y++) for(let xx=x0;xx<x1;xx++){
+        const sm = bx(Math.max(0,xx-1),Math.max(0,y-1),Math.min(AW,xx+2),Math.min(AH,y+2)), bg = bx(Math.max(0,xx-b),Math.max(0,y-b),Math.min(AW,xx+b+1),Math.min(AH,y+b+1));
+        if(Math.abs(sm-bg) > 9) m0[y*AW+xx] = 1; } }
+    const sn = new Uint8Array(N), q = [];
+    for(let s0=0;s0<N;s0++){ if(!m0[s0]||sn[s0]) continue; const pts = []; q.push(s0); sn[s0] = 1;
+      while(q.length){ const i=q.pop(); pts.push(i); const yy=Math.floor(i/AW), xx=i-yy*AW;
+        for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const y2=yy+dy, x2=xx+dx; if(y2<0||y2>=AH||x2<0||x2>=AW) continue; const j=y2*AW+x2; if(m0[j]&&!sn[j]){ sn[j]=1; q.push(j); } } }
+      if(pts.length < 6 || pts.length > 160) for(const i of pts) m0[i] = 0; else cnt += pts.length; }
+    if(cnt < 60) return img._an = null;
+  } else {
   for(let y=0;y<AH;y++){ const ya=Math.max(0,y-B), yb=Math.min(AH,y+B+1);
     for(let xx=0;xx<AW;xx++){ const xa=Math.max(0,xx-B), xb=Math.min(AW,xx+B+1), k=(yb-ya)*(xb-xa), i=y*AW+xx;
       const bl=(IL[yb*W1+xb]-IL[ya*W1+xb]-IL[yb*W1+xa]+IL[ya*W1+xa])/k, bs=(IS[yb*W1+xb]-IS[ya*W1+xb]-IS[yb*W1+xa]+IS[ya*W1+xa])/k;
       if(sat[i]-bs>24 || bl-lum[i]>50){ m0[i]=1; cnt++; } } }
   if(cnt<200 || cnt/N>.06) return img._an = null;
+  }
   const m = new Uint8Array(N);                 // 둘레 2칸 넓힘
   for(let y=0;y<AH;y++) for(let xx=0;xx<AW;xx++) if(m0[y*AW+xx])
     for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const yy=y+dy, x2=xx+dx; if(yy>=0&&yy<AH&&x2>=0&&x2<AW) m[yy*AW+x2]=1; }
@@ -593,6 +614,7 @@ function dotsUp(img){
   const W = cv.width = Math.round(r.width*dpr), H = cv.height = Math.round(r.height*dpr), g = cv.getContext("2d");
   img.parentElement.appendChild(cv);
   const done = ()=>{ cv.remove(); if(img._fx === fx) img._busy = false; };
+  setTimeout(done, 7200/SET.pop);              // 화면이 가려져 그리기가 멈춰도 사진은 제자리로
   const t0 = performance.now();
   if(!an){                                       // 빛이 왼쪽에서 오른쪽으로 지나간다
     const D = 4200/SET.pop;
@@ -710,7 +732,7 @@ function showScene(i){
     if(tok !== vTok || !viewer.classList.contains("open")) return;
     fitViewer(); dotsUp(vImg);
     const an = calm ? analyze(vImg) : vImg._an;
-    vHint.textContent = an ? "사진 위를 손끝으로 훑어 보세요 · 점에 닿을 때마다 울립니다" : "돋은 점이 그릇과 같은 빛이라, 화면에서는 빛이 지나가며 보여 드립니다 · 누른 채 움직이면 돋보기";
+    vHint.textContent = an ? "사진 위를 손끝으로 훑어 보세요 · 점에 닿을 때마다 울립니다" : "누른 채 움직이면 돋보기가 따라옵니다";
     const lit = ()=>[...vCap.children].forEach(e=>e.classList.remove("dim"));
     const p = !vRow ? sleep(2600).then(()=>true) : calm ? (vRow.fill(), lit(), Promise.resolve(true)) : vRow.play(k=>vCap.children[k] && vCap.children[k].classList.remove("dim"), 150);
     p.then(ok=>{ if(!ok || tok !== vTok) return; lit(); if(w.text) say(w.text);
