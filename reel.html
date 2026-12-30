@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfbf9">
+<title>점으로 잇는 감각 — 영상</title>
+<meta name="claude:search" content="점자 도자 전시를 소개하는 세로 영상 화면. 점자의 점이 하나씩 켜지면서 아래에 한글 글자가 완성되고, 점선이 글자와 작품 사진을 잇는다. 밝은 백자빛 바탕의 20초짜리 움직이는 화면. 릴스, 전시 소개 영상.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#e9e9e4}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:"Noto Sans KR",sans-serif;color:#1d2124}
+canvas{height:min(92vh,calc(100vw*16/9));aspect-ratio:9/16;background:#fbfbf9;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.14)}
+p{font-size:13px;color:#6b7278}
+a{color:inherit}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920" aria-label="점자의 점이 하나씩 켜지며 「점으로 잇는 감각」 글자가 완성되는 영상"></canvas>
+<p id="hint">화면을 누르면 소리와 함께 처음부터 · <a href="index.html">화보로 돌아가기</a></p>
+<script>
+/* 세로 영상(1080×1920 · 20초). 점자의 점이 차례로 켜지고, 한 글자의 점이 다 켜지면 점선이 내려가 아래에 글자가 놓인다.
+   점 하나하나가 피아노 음(1~6번 자리 = 도·레·미·파·솔·라, 글자가 놓일 때 시, 끝에 높은 도)이고, 켜질 때마다 종이컵 전화의 점선 실을 타고 건너간다.
+   마지막에는 점선이 사진 둘레를 한 바퀴 돈다. 주소 끝 ?rec=1 은 녹화용(tools/rec_server.py). */
+const TEXT = "점으로 잇는 감각", DUR = 20000, W = 1080, H = 1920;
+const PHOTOS = ["img/braille-teapot-print.jpg","img/braille-summer-print.jpg","img/braille-relief.jpg","img/braille-dot.jpg","img/braille-line.jpg","img/braille-jar.jpg"];
+const TONES = ["#d2475c","#2f5fb3","#1f6b55","#6b4a3a"];      // 작품의 점 빛깔: 빨강·파랑·초록·갈색
+const INK = "#1d2124", SOFT = "#6b7278", BG = "#fbfbf9";
+
+/* 한글 점자(기본 규칙) — index.html 과 같은 표 */
+const CHO = {"ㄱ":"4","ㄴ":"14","ㄷ":"24","ㄹ":"5","ㅁ":"15","ㅂ":"45","ㅅ":"6","ㅈ":"46","ㅊ":"56","ㅋ":"124","ㅌ":"125","ㅍ":"145","ㅎ":"245"};
+const TENSE = {"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"};
+const JUNG = {"ㅏ":["126"],"ㅑ":["345"],"ㅓ":["234"],"ㅕ":["156"],"ㅗ":["136"],"ㅛ":["346"],"ㅜ":["134"],"ㅠ":["146"],"ㅡ":["246"],"ㅣ":["135"],"ㅐ":["1235"],"ㅔ":["1345"],"ㅚ":["13456"],"ㅘ":["1236"],"ㅝ":["1234"],"ㅢ":["2456"],"ㅖ":["34"],"ㅟ":["134","1235"],"ㅒ":["345","1235"],"ㅙ":["1236","1235"],"ㅞ":["1234","1235"]};
+const JONG = {"ㄱ":["1"],"ㄴ":["25"],"ㄷ":["35"],"ㄹ":["2"],"ㅁ":["26"],"ㅂ":["12"],"ㅅ":["3"],"ㅇ":["2356"],"ㅈ":["13"],"ㅊ":["23"],"ㅋ":["235"],"ㅌ":["236"],"ㅍ":["256"],"ㅎ":["356"],"ㅆ":["34"],"ㄲ":["1","1"],"ㄳ":["1","3"],"ㄵ":["25","13"],"ㄶ":["25","356"],"ㄺ":["2","1"],"ㄻ":["2","26"],"ㄼ":["2","12"],"ㄽ":["2","3"],"ㄾ":["2","236"],"ㄿ":["2","256"],"ㅀ":["2","356"],"ㅄ":["12","3"]};
+const GA = {"ㄱ":"1246","ㅅ":"123"}, A_DROP = "ㄴㄷㅁㅂㅈㅋㅌㅍㅎ";
+const VT = {"ㅓㄱ":"1456","ㅓㄴ":"23456","ㅓㄹ":"2345","ㅕㄴ":"16","ㅕㄹ":"1256","ㅕㅇ":"12456","ㅗㄱ":"1346","ㅗㄴ":"12356","ㅗㅇ":"123456","ㅜㄴ":"1245","ㅜㄹ":"12346","ㅡㄴ":"1356","ㅡㄹ":"2346","ㅣㄴ":"12345"};
+const L_LIST = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"], V_LIST = [..."ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"], T_LIST = ["",..."ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"];
+function split(ch){ const c = ch.charCodeAt(0)-0xAC00; if(c<0||c>11171) return null; return [L_LIST[Math.floor(c/588)], V_LIST[Math.floor(c%588/28)], T_LIST[c%28]]; }
+function cellsOf(ch, next){
+  const s = split(ch); if(!s) return null; let [L,V,T] = s; const out = [];
+  if(TENSE[L]){ out.push("6"); L = TENSE[L]; }
+  if(L==="ㄱ" && V==="ㅓ" && T==="ㅅ"){ out.push("456","234"); return out; }
+  const vt = VT[V+T] || ((V==="ㅓ" && T==="ㅇ" && "ㅅㅈㅊ".includes(L)) ? VT["ㅕㅇ"] : null);
+  const fin = ()=>{ if(T) out.push(...JONG[T]); };
+  if(vt){ if(L!=="ㅇ") out.push(CHO[L]); out.push(vt); return out; }
+  if(V==="ㅏ" && GA[L]){ out.push(GA[L]); fin(); return out; }
+  const nv = next && split(next) && split(next)[0]==="ㅇ";
+  if(V==="ㅏ" && A_DROP.includes(L) && !(!T && nv) && !(L==="ㅍ" && T==="ㅆ")){ out.push(CHO[L]); fin(); return out; }
+  if(L!=="ㅇ") out.push(CHO[L]); out.push(...JUNG[V]); fin(); return out;
+}
+
+/* ── 자리 잡기 ── */
+const DX = 26, DY = 26, R = 9.5, CELL_GAP = 24, SYL_GAP = 40, WORD_GAP = 74, ROW_Y = 1140, LET_Y = 1388;
+const NOTE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];   // 도 레 미 파 솔 라 시 도
+const chars = [...TEXT], syls = []; let x = 0;
+chars.forEach((ch,i)=>{ const cells = cellsOf(ch, chars[i+1]); if(!cells){ x += WORD_GAP - SYL_GAP; return; }
+  const s = {ch, x0:x, dots:[], tone:TONES[syls.length % TONES.length]};
+  cells.forEach((d,ci)=>{ for(let n=1;n<=6;n++){ const col = n>3?1:0, row = (n-1)%3;
+      s.dots.push({x:x+col*DX, y:ROW_Y+row*DY, on:d.includes(n), row, col, n}); }
+    x += DX + (ci<cells.length-1 ? CELL_GAP : 0); });
+  s.x1 = x; s.cx = (s.x0+s.x1)/2; x += SYL_GAP; syls.push(s); });
+const total = x - SYL_GAP, off = (W-total)/2;
+syls.forEach(s=>{ s.x0+=off; s.x1+=off; s.cx+=off; s.dots.forEach(d=>d.x+=off); });
+
+/* ── 시간표 ── */
+const T_START = 2000, T_DOT = 235, T_SYL = 420, T_FLY = 950;
+let t = T_START; const EV = [], PULSE = [];      // 소리 신호 [ms, 주파수, 좌우, 세기] · 실을 타고 가는 점 [ms, 빛깔]
+syls.forEach((s,si)=>{ s.dots.forEach(d=>{ if(!d.on) return; d.at = t; EV.push([t, NOTE[d.n-1], (d.x/W)*1.6-.8, .2]); PULSE.push([t, s.tone]); t += T_DOT; });
+  s.done = t; EV.push([t+40, si===syls.length-1 ? NOTE[7] : NOTE[6], (s.cx/W)*1.6-.8, .15]); t += T_SYL; });
+const T_LINK = t + 250;
+[0,2,4].forEach((n,i)=>EV.push([T_LINK + 500 + i*90, NOTE[n]/2, 0, .13]));      // 끝맺음: 낮은 도·미·솔
+const T_FRAME = T_LINK + 1100;                  // 사진 둘레로 점선이 돈다
+const T_QUOTE = T_FRAME + 700;
+[7,4,2,0].forEach((n,i)=>EV.push([T_FRAME + 500 + i*640, NOTE[n], i%2?.5:-.5, .1]));                      // 도·솔·미·도 로 내려오며 맺는다
+
+/* ── 그리기 ── */
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const imgs = PHOTOS.map(src=>{ const im = new Image(); im.src = src; return im; });
+const ease = k=>k<=0?0:k>=1?1:k*k*(3-2*k), clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const PX = 110, PY = 150, PS = 860, PR = 30;
+function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function photo(im, a, z){ if(!im.complete || !im.naturalWidth || a<=0) return;
+  const s = Math.max(PS/im.naturalWidth, PS/im.naturalHeight)*z, w = im.naturalWidth*s, h = im.naturalHeight*s;
+  g.save(); g.globalAlpha = a; rr(PX,PY,PS,PS,PR); g.clip(); g.drawImage(im, PX+(PS-w)/2, PY+(PS-h)/2, w, h); g.restore(); }
+function dot(x,y,r,c,a){ g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill(); g.globalAlpha = 1; }
+/* 사진 둘레를 따라가는 점들의 자리 */
+const FRAME = (()=>{ const P = [], m = 26, x0 = PX-m, y0 = PY-m, s = PS+m*2, step = 30;
+  for(let d=0; d<=s; d+=step) P.push([x0, y0+s-d]);          // 왼쪽 변: 아래에서 위로
+  for(let d=step; d<=s; d+=step) P.push([x0+d, y0]);
+  for(let d=step; d<=s; d+=step) P.push([x0+s, y0+d]);
+  for(let d=step; d<s; d+=step) P.push([x0+s-d, y0+s]);
+  return P; })();
+const SEG = DUR/PHOTOS.length;
+/* 종이컵 전화: 두 컵을 점선 실이 잇고, 점이 켜질 때마다 그 점이 실을 타고 건너간다. 지나가는 자리의 실이 떨린다. */
+const CUP_Y = 1556, SX0 = 236, SX1 = 844, SN = 30;
+function cup(left, k, ring){
+  const s = left ? 1 : -1, xr = left ? SX0 : SX1, xo = xr - s*112;     // xr = 실이 달린 바닥, xo = 열린 입
+  g.save(); g.globalAlpha = k; g.lineWidth = 3.2; g.strokeStyle = INK; g.fillStyle = "#ffffff"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(xo, CUP_Y-52); g.lineTo(xr, CUP_Y-30); g.lineTo(xr, CUP_Y+30); g.lineTo(xo, CUP_Y+52); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(xo, CUP_Y, 13, 52, 0, 0, 6.2832); g.fillStyle = "#f1f1ec"; g.fill(); g.stroke();
+  for(const [age, col] of ring){ const a = age/700; if(a<0 || a>1) continue;                       // 컵 입에서 퍼지는 소리
+    g.globalAlpha = k*(1-a)*.8; g.strokeStyle = col; g.lineWidth = 3; g.beginPath();
+    g.arc(xo - s*10, CUP_Y, 30 + a*58, left ? Math.PI*.72 : -Math.PI*.28, left ? Math.PI*1.28 : Math.PI*.28); g.stroke(); }
+  g.restore();
+}
+function phone(ms){
+  const k = ease(clamp((ms-900)/900,0,1)); if(k<=0) return;
+  const live = PULSE.filter(p=>ms>=p[0] && ms<p[0]+T_FLY+700);
+  for(let i=0;i<=SN;i++){ const u = i/SN; let y = CUP_Y + Math.sin(Math.PI*u)*16, r = 3.6, col = "#b9b9b0";
+    for(const p of live){ const pu = (ms-p[0])/T_FLY, w = Math.exp(-Math.pow((u-pu)/.085,2)); y += w*13*Math.sin(ms/34 + i*1.7); r += w*1.6; }
+    dot(SX0+(SX1-SX0)*u, y, r, col, k); }
+  for(const p of live){ const pu = (ms-p[0])/T_FLY; if(pu>1) continue;
+    dot(SX0+(SX1-SX0)*pu, CUP_Y + Math.sin(Math.PI*pu)*16, 9, p[1], 1); }
+  cup(true, k, live.map(p=>[ms-p[0], p[1]]));
+  cup(false, k, live.map(p=>[ms-p[0]-T_FLY, p[1]]));
+}
+function draw(ms){
+  g.globalAlpha = 1; g.fillStyle = BG; g.fillRect(0,0,W,H);
+  /* 사진: 느리게 다가가며 서로 겹쳐 넘어간다 */
+  const pi = Math.min(PHOTOS.length-1, Math.floor(ms/SEG)), pk = (ms - pi*SEG)/SEG, fade = ease(clamp((ms - pi*SEG)/900,0,1));
+  g.save(); rr(PX,PY,PS,PS,PR); g.fillStyle = "#f1f1ec"; g.fill(); g.restore();
+  if(pi>0) photo(imgs[pi-1], 1, 1.05+.0);
+  photo(imgs[pi], pi===0 ? ease(clamp(ms/1400,0,1)) : fade, 1+pk*.05);
+  /* 사진 둘레 점선 */
+  if(ms > T_FRAME){ const n = Math.floor((ms-T_FRAME)/ (2600/FRAME.length));
+    for(let i=0;i<Math.min(n,FRAME.length);i++){ const age = (ms-T_FRAME) - i*(2600/FRAME.length), k = clamp(age/300,0,1);
+      dot(FRAME[i][0], FRAME[i][1], 5.5*(1+(1-k)*1.2), TONES[Math.floor(i/9)%TONES.length], .35+.65*k); } }
+  /* 점자 */
+  for(const s of syls){
+    const active = ms >= s.dots.find(d=>d.on).at - 50 && ms < s.done + 400;
+    for(const d of s.dots){
+      if(!d.on || ms < d.at){ dot(d.x, d.y, 4, "#dcdcd4", 1); continue; }
+      const age = ms - d.at, k = clamp(age/260,0,1), tw = .9 + .1*Math.sin(ms/420 + d.x*.05);
+      if(age < 620){ g.globalAlpha = (1-age/620)*.55; g.strokeStyle = s.tone; g.lineWidth = 2.5; g.beginPath(); g.arc(d.x,d.y,R+age*.05,0,6.2832); g.stroke(); g.globalAlpha = 1; }
+      dot(d.x, d.y, R*(1+(1-ease(k))*.9), active ? s.tone : INK, tw);
+    }
+    /* 점선이 내려가 글자가 놓인다 */
+    if(ms >= s.done){ const age = ms - s.done, y0 = ROW_Y + DY*2 + 42, y1 = LET_Y - 104, n = 5;
+      for(let i=0;i<n;i++){ const k = clamp((age - i*70)/200,0,1); if(k>0) dot(s.cx, y0+(y1-y0)*i/(n-1), 4.2, s.tone, k*.8); }
+      const k = ease(clamp((age-300)/520,0,1));
+      g.globalAlpha = k; g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic";
+      g.font = "700 104px 'Gowun Batang', serif"; g.fillText(s.ch, s.cx, LET_Y + (1-k)*16); g.globalAlpha = 1; }
+  }
+  /* 글자들을 잇는 점선 */
+  phone(ms);
+  /* 작가의 글에서 */
+  const qk = ease(clamp((ms-T_QUOTE)/1200,0,1));
+  if(qk>0){ g.globalAlpha = qk; g.fillStyle = INK; g.textAlign = "center"; g.font = "400 40px 'Gowun Batang', serif";
+    g.fillText("단순히 바라보는 것을 넘어", W/2, 1694 + (1-qk)*12); g.fillText("직접 만지고 느끼며", W/2, 1750 + (1-qk)*12); g.globalAlpha = 1; }
+  /* 아래 이름 */
+  const nk = ease(clamp((ms-600)/1200,0,1));
+  g.globalAlpha = nk; g.fillStyle = SOFT; g.textAlign = "center"; g.font = "400 30px 'Noto Sans KR', sans-serif";
+  g.fillText("박초원  Park Cho Won · Ceramics Exhibition", W/2, 1846); g.globalAlpha = 1;
+  /* 처음과 끝은 은은하게 */
+  const edge = Math.max(1-ease(clamp(ms/700,0,1)), ease(clamp((ms-(DUR-600))/600,0,1)));
+  if(edge>0){ g.globalAlpha = edge; g.fillStyle = BG; g.fillRect(0,0,W,H); g.globalAlpha = 1; }
+}
+
+/* ── 소리 ── */
+const AC = window.AudioContext || window.webkitAudioContext; let ctx = null, out = null, dest = null;
+function audioInit(){ if(!AC) return; ctx = new AC(); out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+  dest = ctx.createMediaStreamDestination(); out.connect(dest); }
+function schedule(){ if(!ctx) return; const t0 = ctx.currentTime + .05;
+  const dr = ctx.createGain(); dr.gain.setValueAtTime(0, t0); dr.gain.linearRampToValueAtTime(1, t0+2); dr.gain.setValueAtTime(1, t0+DUR/1000-1.5); dr.gain.linearRampToValueAtTime(0, t0+DUR/1000); dr.connect(out);
+  [[130.81,.022],[196.00,.014]].forEach(([f,v])=>{ const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = f; a.gain.value = v; o.connect(a); a.connect(dr); o.start(t0); o.stop(t0+DUR/1000); });
+  for(const [ms,f,pan,vel] of EV) piano(ctx, f, t0+ms/1000, vel, pan, out);
+}
+function piano(c, f, t, vel, pan, to){
+  /* 피아노 닮은 소리: 배음 여럿이 빠르게 울리고, 높은 배음일수록 먼저 잦아든다 */
+  const d = 2.2, g = c.createGain(); g.gain.value = 1; let end = g;
+  if(c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); end = p; }
+  end.connect(to);
+  [[1,1,d],[2.003,.42,d*.6],[3.01,.2,d*.4],[4.02,.1,d*.28],[5.04,.05,d*.2]].forEach(([m,a,dd])=>{
+    const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.value = f*m;
+    og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(vel*a, t+.006); og.gain.exponentialRampToValueAtTime(.0001, t+dd);
+    o.connect(og); og.connect(g); o.start(t); o.stop(t+dd+.05); });
+}
+
+
+/* ── 돌리기 ── */
+const REC = new URLSearchParams(location.search).get("rec") === "1";
+let t0 = performance.now(), sound = false;
+function loop(now){ let ms = now - t0; if(ms >= DUR){ if(REC){ draw(DUR-1); return; } t0 = now; ms = 0; if(sound) schedule(); } draw(ms); requestAnimationFrame(loop); }
+const ready = Promise.all([document.fonts.load("700 104px 'Gowun Batang'", TEXT), document.fonts.load("400 30px 'Noto Sans KR'", "박초원"), ...imgs.map(im=>im.decode().catch(()=>{}))]).catch(()=>{});
+ready.then(async ()=>{
+  const AT = new URLSearchParams(location.search).get("at");   /* ?at=밀리초 : 그 순간의 정지 화면(확인용) */
+  if(AT !== null){ draw(+AT); return; }
+  if(!REC){ t0 = performance.now(); requestAnimationFrame(loop);
+    cv.addEventListener("click", ()=>{ if(!ctx) audioInit(); if(ctx){ ctx.resume(); sound = true; t0 = performance.now(); schedule(); } });
+    return; }
+  document.getElementById("hint").remove();
+  audioInit(); if(ctx) await ctx.resume().catch(()=>{});
+  const stream = cv.captureStream(30); if(dest) dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  const mime = ["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+  const rec = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:9000000, audioBitsPerSecond:160000}), parts = [];
+  rec.ondataavailable = e=>{ if(e.data.size) parts.push(e.data); };
+  rec.onstop = async ()=>{ const blob = new Blob(parts, {type:mime});
+    await fetch("/save?ext="+(mime.startsWith("video/mp4")?"mp4":"webm")+"&mime="+encodeURIComponent(mime)+"&audio="+(ctx?ctx.state:"none"), {method:"POST", body:blob}); document.title = "saved"; };
+  draw(0); rec.start(); t0 = performance.now(); schedule();
+  /* 녹화는 창이 보이지 않아도 돌도록 화면 주기 대신 시계로 그린다 */
+  const iv = setInterval(()=>{ const ms = performance.now()-t0; draw(Math.min(ms, DUR-1)); if(ms>=DUR) clearInterval(iv); }, 1000/30);
+  setTimeout(()=>rec.stop(), DUR+150);
+});
+</script>
+</body>
+</html>
