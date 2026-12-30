@@ -32,7 +32,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em}
 
-.cover{padding:56px 0 28px;text-align:center}
+.cover{padding:34px 0 28px;text-align:center}
+.cover .ended{font-size:13.5px;color:var(--brown)}
 .cover .eyebrow{font-size:13px;letter-spacing:.24em;color:var(--soft)}
 .cover h1{font-size:clamp(34px,8vw,64px);line-height:1.2;margin:14px 0 6px}
 .cover .bt{font-size:clamp(22px,5vw,34px);letter-spacing:.12em;color:var(--accent);line-height:1.4}
@@ -51,10 +52,10 @@ h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em}
 .cv h4{font-size:13px;letter-spacing:.2em;color:var(--soft);font-weight:400;margin-bottom:6px}
 .cv ul{list-style:none}
 .cv li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}
-.cover .plate{margin:30px auto 0;max-width:520px}
+.cover .plate{margin:20px auto 0;max-width:520px}
 @media(min-width:760px){ .work>.plate{max-width:760px} .more{max-width:760px} .reader,.strip{max-width:760px} }
 
-.plate{position:relative;display:block;width:100%;border-radius:6px;overflow:hidden;background:#fff}
+.plate{position:relative;display:block;width:100%;border-radius:6px;overflow:hidden;background:#f4f4ef radial-gradient(circle,#d9d9d0 1.6px,transparent 2.2px) 0 0/14px 14px}
 .plate canvas{position:absolute;inset:0;width:100%;height:100%}
 .plate .tip{position:absolute;left:12px;bottom:10px;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.82);color:var(--soft);animation:blink 3.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -88,7 +89,7 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
 .reader .how{font-size:15px}
 .reader .how b{font-weight:500}
 .reader .uni{font-size:26px;letter-spacing:.1em;color:var(--accent)}
-.reader.empty{display:block;color:var(--soft);font-size:15px}
+.reader.empty{display:block;color:var(--soft);font-size:13.5px;border:0;background:none;padding:0;min-height:0;margin-top:10px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{border:1px solid var(--fg);border-radius:99px;padding:9px 18px;font-size:15px;min-height:44px}
 .btn.fill{background:var(--fg);color:#fff}
@@ -135,14 +136,16 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
 /* 작품 목차 */
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
 @media(min-width:760px){ .bento{grid-template-columns:repeat(4,1fr)} }
-.bento button{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#fff;padding:0}
+.bento button{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#f4f4ef radial-gradient(circle,#d9d9d0 1.6px,transparent 2.2px) 0 0/14px 14px;padding:0}
 .bento img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
 .bento button:hover img{transform:scale(1.05)}
 .bento span{position:absolute;left:0;bottom:0;background:rgba(251,251,249,.93);font-family:"Gowun Batang",serif;font-size:13px;padding:3px 10px;border-radius:0 6px 0 0}
 
 /* 영상 칸 */
 .reel-box{position:relative;max-width:340px;margin:0 auto;aspect-ratio:9/16;border-radius:10px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.12);background:#fbfbf9}
-.reel-box iframe{width:100%;height:100%;border:0;display:block}
+.reel-box{background:#f4f4ef radial-gradient(circle,#d9d9d0 1.6px,transparent 2.2px) 0 0/14px 14px}
+.reel-box .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--soft)}
+.reel-box iframe{position:relative;width:100%;height:100%;border:0;display:block}
 .reel-full{position:absolute;right:8px;top:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.86);color:var(--fg)}
 .cap{text-align:center;font-size:13px;color:var(--soft);margin-top:10px}
 
@@ -164,7 +167,7 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
 .vcap{font-family:"Gowun Batang",serif;font-size:21px;letter-spacing:.06em;line-height:1.3;min-height:1.3em}
 .vdim,.vhint{font-size:12.5px;color:var(--soft);line-height:1.5}
 .vnav{display:flex;gap:8px;width:100%;max-width:460px;margin-top:4px}
-.vnav button{flex:1}
+.vnav button{flex:1;padding:8px 4px;font-size:13.5px;white-space:nowrap}
 
 /* 설정 판 안 */
 .sheet label{display:grid;gap:4px;font-size:14px;margin-top:10px}
@@ -196,11 +199,14 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
     <div class="mini" id="coverBt" aria-hidden="true"></div>
     <p class="who">박초원 <span>Park Cho Won · Ceramics Exhibition</span></p>
     <p class="sub">2026. 12. 22. tue – 12. 27. sun · 가온갤러리<br>성신여자대학교 돈암수정캠퍼스 수정관 1층</p>
+    <p class="sub ended" id="ended" hidden>전시는 12월 27일에 끝났습니다. 이 화보는 기록으로 남깁니다.</p>
+    <div class="acts" style="justify-content:center;margin-top:16px"><button type="button" class="btn fill" id="tourBtn">한 점씩 장면으로 보기</button></div>
+    <p class="sub" style="font-size:14px">그릇에서 점이 돋고, 점자를 글·소리·진동으로 읽어 드립니다.</p>
     <button type="button" class="plate" data-fx data-w="0" data-s="1" aria-label="여름향기 다관 사진 · 누르면 장면 보기가 열립니다">
       <img src="img/braille-teapot-print.jpg" data-mode="light" width="1269" height="1300" alt="검은 받침 위의 흰 다관을 위에서 본 모습. 연둣빛 뚜껑에 점자가 도드라져 있다.">
+      <span class="tip" aria-hidden="true">눌러서 장면 보기</span>
     </button>
-    <div class="acts" style="justify-content:center;margin-top:18px"><button type="button" class="btn fill" id="tourBtn">한 점씩 장면으로 보기</button></div>
-    <p class="sub">사진을 누르면 한 점씩 화면 가득 열립니다. 점자는 글로, 소리로, 진동으로 읽어 드립니다.</p>
+
   </div>
 </header>
 
@@ -216,7 +222,7 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
 <section id="reel">
   <div class="wrap">
     <h2>점이 음이 되어, 글자가 놓이다</h2>
-    <div class="reel-box"><iframe src="reel.html?embed=1" title="점자의 점이 하나씩 켜지며 글자가 놓이는 20초 영상" loading="lazy"></iframe><a class="reel-full" href="reel.html" aria-label="화면 가득 보기" title="화면 가득 보기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a></div>
+    <div class="reel-box"><span class="ph" aria-hidden="true">영상을 불러오는 중…</span><iframe src="reel.html?embed=1" title="점자의 점이 하나씩 켜지며 글자가 놓이는 20초 영상" loading="lazy"></iframe><a class="reel-full" href="reel.html" aria-label="화면 가득 보기" title="화면 가득 보기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a></div>
     <p class="cap">점 자리 여섯이 도·레·미·파·솔·라 · 누르면 소리와 함께 처음부터</p>
   </div>
 </section>
@@ -233,6 +239,7 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
   <div class="wrap">
     <h2>내 글을 점자로</h2>
     <input id="tryIn" type="text" maxlength="24" value="고맙습니다" aria-label="점자로 바꿀 한글">
+    <p class="small" id="tryWarn" role="status" hidden style="color:var(--brown)">숫자·영문·문장부호는 아직 점자로 바꾸지 못해 빈칸으로 둡니다. 한글만 바뀝니다.</p>
     <div class="strip" id="tryStrip"></div>
     <div class="reader empty" id="tryReader">점자를 한 번 누르면 처음부터 끝까지 이어서 읽어 드립니다.</div>
     <div class="acts"><button type="button" class="btn fill" data-all="try">처음부터 읽기</button></div>
@@ -288,8 +295,8 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
     <p class="vhint" id="vHint"></p>
     <div class="vnav">
       <button class="pill" id="vPrev" type="button">‹ 이전</button>
-      <button class="pill" id="vAuto" type="button" aria-pressed="false">자동</button>
-      <button class="pill" id="vAgain" type="button">다시</button>
+      <button class="pill" id="vAuto" type="button" aria-pressed="false">자동 넘김</button>
+      <button class="pill" id="vAgain" type="button">다시 재생</button>
       <button class="pill" id="vNext" type="button">다음 ›</button>
     </div>
   </footer>
@@ -306,7 +313,7 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
   <label><span>점자를 읽는 빠르기 <output id="o-read"></output></span><input type="range" id="s-read" min="0.5" max="2" step="0.05"></label>
   <label><span>점이 돋는 빠르기 <output id="o-pop"></output></span><input type="range" id="s-pop" min="0.5" max="2" step="0.05"></label>
   <label><span>돋보기 크기 <output id="o-lens"></output></span><input type="range" id="s-lens" min="1.5" max="4" step="0.1"></label>
-  <button type="button" class="btn fill wide" id="setTour">처음부터 자동으로 보기</button>
+  <button type="button" class="btn fill wide" id="setTour">처음부터 자동 넘김으로 보기</button>
   <p class="sheet-lab">인스타용 영상 · 세로 20초</p>
   <video id="reelVid" controls playsinline preload="none" poster="img/braille-teapot-print.jpg" src="video/jeomja_reel.mp4"></video>
   <div class="sheet-row">
@@ -542,7 +549,7 @@ WORKS.forEach((w,i)=>{
   if(w.text) buildStrip("w"+i, w.text, a.querySelector(".strip"), a.querySelector(".reader"), w.dot);
 });
 const tryIn = document.getElementById("tryIn");
-function tryBuild(){ stopAll(); buildStrip("try", tryIn.value, document.getElementById("tryStrip"), document.getElementById("tryReader"), "#1d2124"); }
+function tryBuild(){ stopAll(); document.getElementById("tryWarn").hidden = !/[^\uAC00-\uD7A3\s]/.test(tryIn.value); buildStrip("try", tryIn.value, document.getElementById("tryStrip"), document.getElementById("tryReader"), "#1d2124"); }
 tryIn.addEventListener("input", tryBuild); tryBuild();
 
 /* ───────── 사진 연출 「점 돋기」: 점이 지워진 그릇에서, 손끝이 훑듯 왼쪽부터 점이 하나씩 돋는다 ─────────
@@ -701,6 +708,7 @@ function coverPlay(){
   return coverRow.play(k=>sp[k] && sp[k].classList.remove("dim"), 130).then(ok=>{ if(ok) sp.forEach(e=>e.classList.remove("dim")); return ok; });
 }
 coverH1.addEventListener("click", ()=>{ wake(); coverPlay(); });
+if(Date.now() > Date.parse("2026-12-28T00:00:00+09:00")) document.getElementById("ended").hidden = false;
 
 /* ───────── 작품 목차 ───────── */
 document.getElementById("bento").innerHTML = WORKS.map((w,i)=>`<button type="button" data-w="${i}" data-s="0" aria-label="${w.title||"이름 표기 없는 작품"} 장면 열기"><img src="${w.shots[0][0]}" alt="" loading="lazy"><span>${w.title||"이름 표기 없음"}</span></button>`).join("");
@@ -719,7 +727,7 @@ function showScene(i){
   vClear(); vAt = i; const tok = vTok, [wi,si] = SCENES[i], w = WORKS[wi], s = w.shots[si];
   vShot = s;
   document.getElementById("vTitle").textContent = w.title || "이름 표기 없는 작품";
-  document.getElementById("vSrc").textContent = (i+1)+" / "+SCENES.length+(vAuto ? " · 저절로 넘어갑니다" : "");
+  document.getElementById("vSrc").textContent = "사진 "+(i+1)+" / "+SCENES.length+" · 작품 "+(wi+1)+" / "+WORKS.length+(vAuto ? " · 저절로 넘어갑니다" : "");
   vPrev.disabled = i===0; vNext.disabled = i===SCENES.length-1; vAutoB.setAttribute("aria-pressed", vAuto);
   if(s[3]) vImg.dataset.mode = s[3]; else delete vImg.dataset.mode;
   vImg.alt = s[4]; lens.style.backgroundImage = `url("${s[0]}")`;
@@ -838,7 +846,7 @@ document.getElementById("reelSave").addEventListener("click", async e=>{
   }
 });
 const tAmb2 = document.getElementById("tAmb2"), SL = {read:v=>Math.round(v*100)+"%", pop:v=>Math.round(v*100)+"%", lens:v=>"×"+(+v).toFixed(1)};
-function paint(){ tAmb.setAttribute("aria-pressed", SET.amb); tAmb2.setAttribute("aria-pressed", SET.amb); tSay.setAttribute("aria-pressed", SET.say); tVib.setAttribute("aria-pressed", SET.vib && canVib);
+function paint(){ tAmb.setAttribute("aria-pressed", SET.amb); tAmb2.setAttribute("aria-pressed", SET.amb); tAmb2.innerHTML = "<b>♪</b>"+(SET.amb ? "소리 켬" : "소리 끔"); tSay.setAttribute("aria-pressed", SET.say); tVib.setAttribute("aria-pressed", SET.vib && canVib);
   Object.keys(SL).forEach(k=>{ document.getElementById("s-"+k).value = SET[k]; document.getElementById("o-"+k).textContent = SL[k](SET[k]); }); }
 Object.keys(SL).forEach(k=>document.getElementById("s-"+k).addEventListener("input", e=>{ SET[k] = +e.target.value; saveSet(); paint(); }));
 tAmb.onclick = tAmb2.onclick = ()=>{ SET.amb = !SET.amb; saveSet(); paint(); wake(); ambApply(); };
