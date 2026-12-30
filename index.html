@@ -163,7 +163,7 @@ section>.wrap>h2{font-size:clamp(22px,4.6vw,30px);margin-bottom:14px}
 .vfit img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;border-radius:4px}
 .vfit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lens{position:absolute;width:170px;height:170px;border-radius:50%;border:2px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 1px rgba(29,33,36,.35);background-repeat:no-repeat;background-color:#fff;pointer-events:none;display:none}
-.viewer footer{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:6px;justify-items:center;text-align:center}
+.viewer footer{touch-action:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:6px;justify-items:center;text-align:center}
 .vcap{font-family:"Gowun Batang",serif;font-size:21px;letter-spacing:.06em;line-height:1.3;min-height:1.3em}
 .vdim,.vhint{font-size:12.5px;color:var(--soft);line-height:1.5}
 .vnav{display:flex;gap:8px;width:100%;max-width:460px;margin-top:4px}
@@ -740,7 +740,7 @@ function showScene(i){
     if(tok !== vTok || !viewer.classList.contains("open")) return;
     fitViewer(); dotsUp(vImg);
     const an = calm ? analyze(vImg) : vImg._an;
-    vHint.textContent = an ? "사진 위를 손끝으로 훑어 보세요 · 점에 닿을 때마다 울립니다" : "누른 채 움직이면 돋보기가 따라옵니다";
+    vHint.textContent = an ? "빠르게 밀면 다음 장면 · 천천히 훑으면 점에 닿을 때마다 울립니다" : "빠르게 밀면 다음 장면 · 누른 채 움직이면 돋보기";
     const lit = ()=>[...vCap.children].forEach(e=>e.classList.remove("dim"));
     const p = !vRow ? sleep(2600).then(()=>true) : calm ? (vRow.fill(), lit(), Promise.resolve(true)) : vRow.play(k=>vCap.children[k] && vCap.children[k].classList.remove("dim"), 150);
     p.then(ok=>{ if(!ok || tok !== vTok) return; lit(); if(w.text) say(w.text);
@@ -783,6 +783,16 @@ vStage.addEventListener("pointerdown", e=>{ try{ vStage.setPointerCapture(e.poin
 vStage.addEventListener("pointermove", e=>{ if(e.pointerType==="mouse" || e.buttons) touchPhoto(e); });
 vStage.addEventListener("pointerleave", ()=>lens.style.display = "none");
 vStage.addEventListener("pointerup", e=>{ if(e.pointerType!=="mouse") lens.style.display = "none"; });
+/* 밀어서 넘기기: 빠르게 옆(또는 위아래)으로 밀면 다음·이전 장면. 천천히 문지르는 것은 손끝 훑기로 남긴다. 마우스 휠로도 넘어간다. */
+{ let sx = 0, sy = 0, st = 0, on = false, wheelAt = 0;
+  const go = d=>{ const n = vAt+d; if(n < 0 || n >= SCENES.length){ vStage.animate ? vFit.animate([{transform:"translateX(0)"},{transform:"translateX("+(-d*18)+"px)"},{transform:"translateX(0)"}], {duration:260}) : 0; return; } vAuto = false; fadeTo(n); };
+  viewer.addEventListener("pointerdown", e=>{ if(e.target.closest("button")) return; sx = e.clientX; sy = e.clientY; st = performance.now(); on = true; });
+  viewer.addEventListener("pointerup", e=>{ if(!on) return; on = false;
+    const dx = e.clientX-sx, dy = e.clientY-sy, dt = performance.now()-st, ax = Math.abs(dx), ay = Math.abs(dy);
+    if(dt > 600 || Math.max(ax, ay) < 56) return;
+    if(ax > ay*1.3) go(dx < 0 ? 1 : -1); else if(ay > ax*1.3) go(dy < 0 ? 1 : -1); });
+  viewer.addEventListener("pointercancel", ()=>{ on = false; });
+  viewer.addEventListener("wheel", e=>{ e.preventDefault(); const now = performance.now(); if(now-wheelAt < 700 || Math.abs(e.deltaY)+Math.abs(e.deltaX) < 20) return; wheelAt = now; go((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) > 0 ? 1 : -1); }, {passive:false}); }
 
 /* ───────── 여는 순서: 표지의 점자가 놓인 뒤, 이 기기에서 처음이면 장면을 저절로 한 번 넘겨 보여 준다 ───────── */
 { const TK = "jeomja-tour1", q = new URLSearchParams(location.search); let seen = false, intro = true; try{ seen = !!localStorage.getItem(TK); }catch(e){}
